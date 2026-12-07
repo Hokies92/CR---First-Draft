@@ -1,0 +1,12 @@
+import {test} from 'node:test';import assert from 'node:assert/strict';import {calculate,sample} from './model.mjs';
+const near=(a,b)=>assert.ok(Math.abs(a-b)<1e-8, a+' != '+b);
+test('baseline reconciles',()=>{let r=calculate(sample,.75,'revenue');near(r.growth,86.58);near(r.current,86.58/169.19)});
+test('growth at fixed spend',()=>{let r=calculate(sample,.75,'revenue');near(r.newGrowth,126.8925);near(r.deltaRevenue,40.3125);near(r.newSpend,169.19);near(r.contributionChange,30.234375)});
+test('cost at fixed growth',()=>{let r=calculate(sample,.75,'cost');near(r.newSpend,115.44);near(r.savings,53.75);near(r.deltaRevenue,0);near(r.contributionChange,53.75)});
+test('identity at current ratio',()=>{for(const mode of ['revenue','cost']){let r=calculate(sample,(sample.revenue-sample.priorRevenue)/sample.spend,mode);near(r.contributionChange,0)}});
+test('zero target cost rejected',()=>assert.throws(()=>calculate(sample,0,'cost')));
+test('zero spend rejected',()=>assert.throws(()=>calculate({...sample,spend:0},1,'revenue')));
+test('negative growth cost rejected',()=>assert.throws(()=>calculate({...sample,revenue:100},1,'cost')));
+test('invalid inputs rejected',()=>{for(const v of [NaN,Infinity,-1])assert.throws(()=>calculate({...sample,spend:v},1,'revenue'))});
+test('negative savings retained',()=>assert.ok(calculate(sample,.25,'cost').savings<0));
+test('delivery cost assumption changes contribution',()=>near(calculate({...sample,incrementalCostRate:1},.75,'revenue').contributionChange,0));

@@ -1,0 +1,18 @@
+name: Pilot financial verification
+on:
+  push:
+    branches: [commercial-product-pilot]
+  pull_request:
+    branches: [main]
+permissions:
+  contents: read
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: node --test pilot/model.test.mjs
+      - run: node --check pilot/app.mjs
