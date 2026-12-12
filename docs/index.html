@@ -1,0 +1,241 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Commercial Ratio: how much of your S&amp;M spend becomes growth?</title>
+<meta name="description" content="An interactive look at the Commercial Ratio: revenue growth per dollar of sales and marketing spend, the waste it reveals, and what closing the gap is worth.">
+<link rel="stylesheet" href="styles.css">
+</head>
+<body>
+<a class="skip" href="#engine">Skip to the calculator</a>
+
+<header class="topbar">
+  <div class="brand"><span class="brand-mark" aria-hidden="true">CR</span> Commercial Ratio</div>
+  <nav aria-label="Sections">
+    <a href="#hero">Leak</a>
+    <a href="#measure">Measure</a>
+    <a href="#engine">Your engine</a>
+    <a href="#prize">The prize</a>
+    <a href="#ripple">Ripple</a>
+    <a href="#financials">Financials</a>
+    <a href="#method">Method</a>
+  </nav>
+  <button class="btn ghost" id="share-btn" type="button">Copy scenario link</button>
+</header>
+
+<main>
+  <!-- 1. HERO: the leak -->
+  <section id="hero" class="hero">
+    <canvas id="flow" aria-hidden="true"></canvas>
+    <div class="hero-copy">
+      <p class="eyebrow" id="hero-company">Sample SaaS company</p>
+      <h1>For every <span class="mono">$1.00</span> spent on sales &amp; marketing,
+        this company bought <span class="mono hl" id="hero-cr">$0.51</span> of new revenue.</h1>
+      <p class="hero-sub" id="hero-sub" aria-live="polite"></p>
+      <div class="hero-stats">
+        <div class="stat leak">
+          <span class="stat-label">S&amp;M that didn't convert</span>
+          <span class="stat-value" id="hero-waste">$0</span>
+          <span class="stat-foot" id="hero-waste-foot"></span>
+        </div>
+        <div class="stat value">
+          <span class="stat-label">Value of closing the gap</span>
+          <span class="stat-value" id="hero-value">$0</span>
+          <span class="stat-foot" id="hero-value-foot"></span>
+        </div>
+      </div>
+      <div class="hero-cta">
+        <a class="btn" href="#engine">Use my own numbers</a>
+        <a class="btn ghost" href="#measure">How it works</a>
+      </div>
+      <div class="legend-flow" aria-hidden="true">
+        <span><i class="dot spend"></i>S&amp;M dollars</span>
+        <span><i class="dot conv"></i>converted to growth</span>
+        <span><i class="dot leak"></i>leaked</span>
+      </div>
+    </div>
+  </section>
+
+  <!-- 2. THE MEASURE -->
+  <section id="measure" class="band">
+    <div class="wrap two">
+      <div>
+        <p class="eyebrow">01 · The measure</p>
+        <h2>One ratio, from first principles</h2>
+        <p>Sales and marketing exist for one reason: to create revenue growth. So the most basic test of a commercial system is a conversion rate. How many dollars of new revenue came back for each dollar put in?</p>
+        <div class="formula" role="img" aria-label="Commercial Ratio equals revenue growth divided by sales and marketing expense">
+          <span class="f-lhs">CR</span><span class="f-eq">=</span>
+          <span class="frac"><span class="num">Revenue growth</span><span class="den">Sales &amp; marketing expense</span></span>
+        </div>
+        <p>Plot spend on one axis and growth on the other, using the same scale, and the CR becomes a <strong>slope</strong>. A 45° line is a CR of 1.0, where every dollar returns a dollar of new revenue. A flatter line means energy leaks out of the system before it becomes growth.</p>
+        <p class="muted small">Gross-profit CR (growth × gross margin ÷ S&amp;M) asks the stricter question: does each S&amp;M dollar return a dollar of <em>gross profit</em>? Both are shown below.</p>
+      </div>
+      <div class="zone-cards">
+        <div class="zone-card leaking"><h3>Leaking</h3><p class="mono" id="zc-leak">CR &lt; 0.75</p><p>Spend outruns the growth it buys. Waste, discounting and internal friction are likely.</p></div>
+        <div class="zone-card balanced"><h3>Balanced</h3><p class="mono" id="zc-bal">0.75 – 1.25</p><p>Spend and growth are in proportion. Effort is compounding rather than fighting itself.</p></div>
+        <div class="zone-card underinvesting"><h3>Underinvesting</h3><p class="mono" id="zc-under">CR &gt; 1.25</p><p>Each dollar returns a lot. The market may reward more investment than you are making.</p></div>
+        <p class="muted small">Zone thresholds are illustrative starting points, not industry benchmarks. Set your own in <a href="#method">Method</a>.</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- 3. YOUR ENGINE -->
+  <section id="engine" class="band alt">
+    <div class="wrap">
+      <p class="eyebrow">02 · Your engine</p>
+      <h2>See your commercial system as geometry</h2>
+      <p class="lead">Start from a preset or type in your own annual figures ($M). Everything on the page recalculates instantly.</p>
+      <div class="engine-grid">
+        <form class="panel inputs" id="inputs" autocomplete="off" onsubmit="return false">
+          <fieldset class="presets">
+            <legend>Start from</legend>
+            <div class="seg" id="presets" role="group" aria-label="Presets"></div>
+            <p class="small muted" id="preset-note"></p>
+          </fieldset>
+          <fieldset>
+            <legend>Income statement ($M)</legend>
+            <label>Revenue, this year<input type="number" step="any" name="revenue"></label>
+            <label>Revenue, last year<input type="number" step="any" name="revenuePrev"></label>
+            <label>Cost of revenue<input type="number" step="any" name="costOfRevenue"></label>
+            <label>Sales &amp; marketing<input type="number" step="any" name="salesMarketing"></label>
+            <label>Research &amp; development<input type="number" step="any" name="researchDev"></label>
+            <label>General &amp; admin<input type="number" step="any" name="generalAdmin"></label>
+          </fieldset>
+          <fieldset>
+            <legend>Market</legend>
+            <label>Shares outstanding (M)<input type="number" step="any" name="shares"></label>
+            <label>Share price ($)<input type="number" step="any" name="price"></label>
+            <label>Price / sales multiple<input type="number" step="any" name="psMultiple"><span class="hint" id="hint-ps"></span></label>
+            <label>Price / earnings multiple<input type="number" step="any" name="peMultiple"><span class="hint" id="hint-pe"></span></label>
+            <label>Tax rate (%)<input type="number" step="any" name="taxRatePct"></label>
+          </fieldset>
+          <button type="button" class="btn ghost small-btn" id="reset-btn">Reset to preset</button>
+        </form>
+
+        <div class="panel geo">
+          <div class="geo-head">
+            <div class="kpi"><span>Your CR</span><strong id="k-cr">0.51</strong><em id="k-zone" class="zone-pill">Leaking</em></div>
+            <div class="kpi"><span>Gross-profit CR</span><strong id="k-gpcr">0.38</strong></div>
+            <div class="kpi"><span>S&amp;M as % of revenue</span><strong id="k-smpct">40%</strong></div>
+            <div class="kpi"><span>Growth</span><strong id="k-growth">25%</strong></div>
+          </div>
+          <svg id="geo" viewBox="0 0 600 470" role="img" aria-labelledby="geo-title geo-desc">
+            <title id="geo-title">Commercial Ratio as a slope</title>
+            <desc id="geo-desc">Scatter of S&amp;M spend against revenue growth on equal scales, with zone wedges and your company's vector.</desc>
+          </svg>
+          <p class="small muted" id="geo-caption"></p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 4. THE PRIZE -->
+  <section id="prize" class="band">
+    <div class="wrap">
+      <p class="eyebrow">03 · The prize</p>
+      <h2>What is closing the gap worth?</h2>
+      <p class="lead" id="prize-sentence" aria-live="polite"></p>
+      <div class="prize-grid">
+        <div class="panel controls">
+          <label class="slider-label" for="target">Target CR <output id="target-out" class="mono">1.00</output></label>
+          <input type="range" id="target" min="0.1" max="2" step="0.01" value="1">
+          <div class="ticks" aria-hidden="true"><span>0.1</span><span>0.5</span><span>1.0</span><span>1.5</span><span>2.0</span></div>
+          <div class="ctl-row">
+            <span class="ctl-name">Lever</span>
+            <div class="seg" role="radiogroup" aria-label="Lever">
+              <button type="button" role="radio" data-lever="revenue">Grow more, same spend</button>
+              <button type="button" role="radio" data-lever="cost">Same growth, less spend</button>
+            </div>
+          </div>
+          <div class="ctl-row">
+            <span class="ctl-name">Valuation lens</span>
+            <div class="seg" role="radiogroup" aria-label="Valuation lens">
+              <button type="button" role="radio" data-lens="sales">Revenue (P/S)</button>
+              <button type="button" role="radio" data-lens="earnings">Earnings (P/E)</button>
+            </div>
+          </div>
+          <p class="small muted" id="lens-note"></p>
+          <button type="button" class="btn ghost small-btn" id="bench-btn">Snap target to balanced midpoint</button>
+        </div>
+        <div class="cards" id="cards"></div>
+      </div>
+      <div class="panel">
+        <div class="panel-head"><h3>Value created across target CRs</h3><span class="small muted">Market cap change under the selected lever and lens</span></div>
+        <svg id="sens" viewBox="0 0 900 260" role="img" aria-labelledby="sens-title"><title id="sens-title">Sensitivity of market value to the target Commercial Ratio</title></svg>
+      </div>
+    </div>
+  </section>
+
+  <!-- 5. RIPPLE -->
+  <section id="ripple" class="band alt">
+    <div class="wrap">
+      <p class="eyebrow">04 · The ripple</p>
+      <h2>One ratio, four lenses</h2>
+      <p class="lead">A commercial system is a whole. Moving the CR changes the P&amp;L, how investors see you, how teams work, and where you can compete.</p>
+      <div class="ripple-grid" id="ripple-grid"></div>
+    </div>
+  </section>
+
+  <!-- 6. FINANCIALS -->
+  <section id="financials" class="band">
+    <div class="wrap">
+      <p class="eyebrow">05 · Financials</p>
+      <div class="panel-head"><h2>Income statement, current vs. target</h2><button type="button" class="btn ghost small-btn" id="csv-btn">Download CSV</button></div>
+      <div class="table-wrap">
+        <table id="fin-table">
+          <caption class="sr">Income statement at current and target Commercial Ratio, $M</caption>
+          <thead><tr><th scope="col">Line item ($M)</th><th scope="col">Current</th><th scope="col">At target CR</th><th scope="col">Change</th></tr></thead>
+          <tbody></tbody>
+        </table>
+      </div>
+    </div>
+  </section>
+
+  <!-- 7. METHOD -->
+  <section id="method" class="band alt">
+    <div class="wrap two">
+      <div>
+        <p class="eyebrow">06 · Method</p>
+        <h2>Every number, shown openly</h2>
+        <ol class="method">
+          <li><strong>Growth</strong> = revenue this year − revenue last year.</li>
+          <li><strong>CR</strong> = growth ÷ S&amp;M. <strong>Gross-profit CR</strong> = growth × gross margin ÷ S&amp;M.</li>
+          <li><strong>Waste</strong> = S&amp;M − (growth ÷ target CR). This is the spend above what the target says this year's growth should have cost. It is zero if you already beat the target.</li>
+          <li><strong>Revenue lever:</strong> S&amp;M stays the same and growth rises to target × S&amp;M. Only the <em>gross profit</em> on new revenue reaches operating income. Delivery costs scale with revenue, and other operating costs are held flat.</li>
+          <li><strong>Cost lever:</strong> growth stays the same and S&amp;M falls to growth ÷ target. All of the savings reach operating income.</li>
+          <li><strong>Taxes:</strong> net income = operating income × (1 − tax rate), applied only to positive profit. No tax credit is modelled on losses.</li>
+          <li><strong>Valuation:</strong> one lens is applied to both levers. Revenue lens: Δ market cap = Δ revenue × P/S. Cost savings add no revenue, so this lens gives them no value. Earnings lens: Δ market cap = Δ net income × P/E.</li>
+          <li><strong>EPS change</strong> = Δ net income ÷ shares. Percentages are shown only against a positive base.</li>
+        </ol>
+      </div>
+      <div>
+        <div class="panel">
+          <h3>Your zone thresholds</h3>
+          <p class="small muted">Set the boundaries for your industry, stage or board guidance.</p>
+          <label class="inline">Leaking below <input type="number" step="0.05" min="0.05" id="zone-low"></label>
+          <label class="inline">Underinvesting above <input type="number" step="0.05" min="0.1" id="zone-high"></label>
+        </div>
+        <div class="panel caveats">
+          <h3>What this model does not claim</h3>
+          <ul>
+            <li>It is <strong>annual and unlagged</strong>. S&amp;M often pays back over several periods.</li>
+            <li>It treats all growth as commercially driven. Price increases, acquisitions and FX changes are not separated out.</li>
+            <li>The multiples are held constant. In reality, markets re-rate companies when efficiency changes.</li>
+            <li>The presets are illustrative and are not real companies.</li>
+          </ul>
+        </div>
+      </div>
+    </div>
+  </section>
+</main>
+
+<footer class="foot">
+  <p>Commercial Ratio Analyzer · illustrative model · <a href="https://github.com/Hokies92/CR---First-Draft">source</a></p>
+</footer>
+
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+<script src="cr-engine.js"></script>
+<script src="app.js"></script>
+</body>
+</html>
